@@ -112,19 +112,22 @@ function tipAt(fig, svg, x, y, html) {
 
 function balanceChart(fig, pts) {
   const t0 = +new Date(pts[0].date), t1 = +new Date(pts.at(-1).date) || t0 + 1;
-  const ticks = fitTicks(pts.map(p => p.value)), min = ticks[0], max = ticks.at(-1);
+  const H = 280; // taller than the bar chart so the climb reads steeper
+  // y range hugs the data (5% padding) so the line fills the plot height; round ticks only inside it
+  const vals = pts.map(p => p.value), lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max((hi - lo) * .05, 500);
+  const min = lo - pad, max = hi + pad, ticks = fitTicks(vals).filter(v => v >= min && v <= max);
   const x = d => L + (W - L - R) * ((+new Date(d) - t0) / (t1 - t0 || 1));
   const y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
-  // Step line: the balance holds until the next booking.
-  const line = pts.map((p, i) => (i ? `H${x(p.date)}V${y(p.value)}` : `M${x(p.date)},${y(p.value)}`)).join('');
-  const xt = pts.length > 1 ? [pts[0], pts.at(-1)] : [pts[0]];
+  // Straight line from each day's value to the next.
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.date)},${y(p.value)}`).join('');
+  // ~6 evenly spaced date labels, each with a vertical grid line
+  const n = Math.min(6, pts.length), xt = [...new Set(Array.from({ length: n }, (_, i) => pts[Math.round(i * (pts.length - 1) / (n - 1 || 1))]))];
   fig.querySelector('.led__plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fund value over time, from ${inr(pts[0].value)} to ${inr(pts.at(-1).value)}">
     <defs><linearGradient id="led-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ece8e1" stop-opacity=".16"/><stop offset="1" stop-color="#ece8e1" stop-opacity="0"/></linearGradient></defs>
     ${ticks.map(v => `<line class="led__grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="led__ax" x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${inrAxis(v)}</text>`).join('')}
-    ${xt.map((p, i) => `<text class="led__ax" x="${x(p.date)}" y="${H - 10}" text-anchor="${i ? 'end' : 'start'}">${shortDate(p.date)}</text>`).join('')}
+    ${xt.map((p, i) => `<line class="led__grid" x1="${x(p.date)}" x2="${x(p.date)}" y1="${T}" y2="${H - B}"/><text class="led__ax" x="${x(p.date)}" y="${H - 10}" text-anchor="${!i && xt.length > 1 ? 'start' : i === xt.length - 1 && i ? 'end' : 'middle'}">${shortDate(p.date)}</text>`).join('')}
     <path d="${line}V${y(min)}H${x(pts[0].date)}Z" fill="url(#led-area)"/>
-    <path class="led__line" d="${line}"/>
-    <line class="led__cross" y1="${T}" y2="${H - B}" hidden/><circle class="led__dot" r="5" hidden/>
+    <path class="led__line" d="${line}"/>    <line class="led__cross" y1="${T}" y2="${H - B}" hidden/><circle class="led__dot" r="5" hidden/>
     <rect class="led__hit" x="${L}" y="0" width="${W - L - R}" height="${H}"/>
   </svg><div class="led__tip" hidden></div>`;
   const svg = fig.querySelector('svg'), cross = svg.querySelector('.led__cross'), dot = svg.querySelector('.led__dot');

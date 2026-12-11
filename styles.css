@@ -245,8 +245,9 @@ button.pill { background: none; cursor: pointer; }
 .led__plot svg { width: 100%; height: auto; overflow: visible; }
 .led__grid { stroke: var(--line); }
 .led__zero { stroke: var(--line-2); }
-.led__base { stroke: var(--ink-2); stroke-width: 2; }
-.led__ax--base { font-weight: 700; fill: var(--ink); }
+.led__base { stroke: var(--ink-2); stroke-width: 2.5; stroke-dasharray: 0 7; stroke-linecap: round; opacity: .75; }
+.led__ax--base { fill: var(--ink); }
+.led__tag { fill: var(--ink-2); font: 400 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .led__ax { fill: var(--mute); font: 400 11px var(--mono); letter-spacing: .06em; }
 .led__val { fill: var(--ink); font: 400 12px var(--mono); }
 .led__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }

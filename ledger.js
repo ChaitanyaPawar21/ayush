@@ -124,7 +124,7 @@ function balanceChart(fig, pts) {
   const n = Math.min(6, pts.length), xt = [...new Set(Array.from({ length: n }, (_, i) => pts[Math.round(i * (pts.length - 1) / (n - 1 || 1))]))];
   fig.querySelector('.led__plot').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fund value over time, from ${inr(pts[0].value)} to ${inr(pts.at(-1).value)}">
     <defs><linearGradient id="led-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ece8e1" stop-opacity=".16"/><stop offset="1" stop-color="#ece8e1" stop-opacity="0"/></linearGradient></defs>
-    ${ticks.map(v => `<line class="${v === INVESTED ? 'led__base' : 'led__grid'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="led__ax${v === INVESTED ? ' led__ax--base' : ''}" x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${inrAxis(v)}</text>`).join('')}
+    ${ticks.map(v => `<line class="${v === INVESTED ? 'led__base' : 'led__grid'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="led__ax${v === INVESTED ? ' led__ax--base' : ''}" x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${inrAxis(v)}</text>${v === INVESTED ? `<text class="led__tag" x="${W - R}" y="${y(v) - 9}" text-anchor="end">Invested</text>` : ''}`).join('')}
     ${xt.map((p, i) => `<line class="led__grid" x1="${x(p.date)}" x2="${x(p.date)}" y1="${T}" y2="${H - B}"/><text class="led__ax" x="${x(p.date)}" y="${H - 10}" text-anchor="${!i && xt.length > 1 ? 'start' : i === xt.length - 1 && i ? 'end' : 'middle'}">${shortDate(p.date)}</text>`).join('')}
     <path d="${line}V${y(min)}H${x(pts[0].date)}Z" fill="url(#led-area)"/>
     <path class="led__line" d="${line}"/>    <line class="led__cross" y1="${T}" y2="${H - B}" hidden/><circle class="led__dot" r="5" hidden/>

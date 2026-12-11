@@ -74,9 +74,12 @@
     async function loadUsers() {
       try {
         const { users } = await call({ action: 'list' });
+        // Latest of real sign-in and dashboard visit (last_sign_in_at alone goes stale while a session stays alive).
+        const seen = u => Math.max(...[u.last_sign_in_at, u.last_seen, u.user_metadata?.last_seen].filter(Boolean).map(d => +new Date(d)), 0);
+        users.sort((a, b) => seen(b) - seen(a));
         $('users').replaceChildren(...users.map(u => reportRow(
           (u.name ? u.name + ' · ' : '') + u.email,
-          u.last_sign_in_at ? 'Last login ' + fmtDate(u.last_sign_in_at) : 'Never logged in',
+          seen(u) ? 'Last active ' + new Date(seen(u)).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Never logged in',
           ADMINS.includes(u.email) ? [] : [['Remove', async () => {
             if (!confirm(`Remove ${u.email}? They will no longer be able to log in.`)) return;
             try { await call({ action: 'delete', id: u.id }); toast('User removed'); loadUsers(); } catch (e) { toast(e.message); }

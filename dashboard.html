@@ -120,6 +120,8 @@
       $('who').textContent = user.user_metadata?.name || user.email;
       $('admin-link').hidden = $('past-box').hidden = !isAdmin(user); // past reports list is admin-only
       $('dash').style.visibility = '';
+      // Record visits for the admin user list (session refreshes don't update last_sign_in_at); at most once an hour.
+      if (Date.now() - new Date(user.user_metadata?.last_seen || 0) > 36e5) sb.auth.updateUser({ data: { last_seen: new Date().toISOString() } });
 
       try {
         const files = await listReports();
